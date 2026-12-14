@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border: 3px solid #000000;
+      border-radius: 0;
+      padding: 44px 36px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .profile-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #000000;
+      margin-bottom: 20px;
+      background-color: #ffffff;
+    }
+
+    .name {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #000000;
+      margin-bottom: 6px;
+    }
+
+    .role {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #000000;
+      margin-bottom: 22px;
+    }
+
+    .bio {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: #000000;
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: #000000;
+      margin-bottom: 24px;
+    }
+
+    .contact-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background-color: #ffffff;
+      color: #000000;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-primary {
+      border: 2px solid #000000;
+      font-weight: 700;
+    }
+
+    .btn-outline {
+      border: 1px solid #000000;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    .toast {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #000000;
+      height: 18px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .sns-wrap {
+      margin-top: 10px;
+    }
+
+    .sns-toggle {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #000000;
+      border-radius: 0;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .sns-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    .sns-links {
+      display: none;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sns-links.show {
+      display: flex;
+    }
+
+    .sns-item {
+      flex: 1;
+      padding: 11px 12px;
+      border: 1.5px solid #000000;
+      border-radius: 0;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .sns-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #000000;
+    }
+
+    .tab-menu {
+      display: flex;
+      border: 2px solid #000000;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 0;
+      border: none;
+      border-radius: 0;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn + .tab-btn {
+      border-left: 2px solid #000000;
+    }
+
+    .tab-btn.active {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .cert-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .cert-sub {
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+
+    .cert-list {
+      list-style: none;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .cert-item {
+      border: 1.5px solid #000000;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cert-date {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .cert-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .cert-org {
+      font-size: 0.84rem;
+    }
+
+    .clock {
+      margin-top: 16px;
+      padding-top: 30px;
+      border-top: 2px solid #000000;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000000;
+    }
+
+    /* 샷건 미니게임 모달 (직각 흑백 스타일) */
+    #shotgun-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.88);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #shotgun-overlay.active {
+      display: flex;
+    }
+
+    #shotgun-box {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border: 4px solid #000000;
+      border-radius: 0;
+      box-shadow: 8px 8px 0 #000000;
+      padding: 24px;
+      color: #000000;
+      user-select: none;
+      position: relative;
+    }
+
+    @keyframes desk-shake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 6px); }
+      40% { transform: translate(8px, -6px); }
+      60% { transform: translate(-6px, -4px); }
+      80% { transform: translate(6px, 4px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .shake-hit {
+      animation: desk-shake 0.16s linear;
+    }
+
+    .sg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #000000;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sg-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .sg-close {
+      background: #ffffff;
+      border: 2px solid #000000;
+      color: #000000;
+      font-weight: 800;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .sg-close:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .sg-stats {
+      display: flex;
+      justify-content: space-between;
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .sg-gauge-wrap {
+      width: 100%;
+      height: 18px;
+      border: 3px solid #000000;
+      background: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    #sg-gauge-bar {
+      width: 50%;
+      height: 100%;
+      background: #000000;
+      transition: width 0.05s linear;
+    }
+
+    #sg-desk {
+      position: relative;
+      height: 210px;
+      border: 3px solid #000000;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    #sg-desk:active {
+      background: #f2f2f2;
+    }
+
+    .sg-guide {
+      font-size: 0.85rem;
+      color: #000000;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .sg-btn {
+      margin-top: 14px;
+      background: #000000;
+      color: #ffffff;
+      border: 3px solid #000000;
+      padding: 10px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sg-btn:hover {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .sg-hit-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.2rem;
+      pointer-events: none;
+      animation: float-up 0.35s ease-out forwards;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+
+    .sg-debris {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #000000;
+      background: #ffffff;
+      pointer-events: none;
+    }
+
+    .sg-footer {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <!-- ▼ 메뉴 버튼 + 프로필 영역 시작 ▼ -->
+    <div class="tab-menu">
+      <button type="button" class="tab-btn active" onclick="openTab('profile', this)">프로필</button>
+      <button type="button" class="tab-btn" onclick="openTab('cert', this)">자격증</button>
+    </div>
+
+    <div id="tab-profile" class="tab-content active">
+      <img src="its00me.jpg" alt="프로필 사진" class="profile-img">
+
+      <h1 class="name">심유송</h1>
+      <p class="role">우석대학교 정보보안학과<br>
+      120261672</p>
+
+      <p class="bio">
+        우석대 정보보안학과를 26학번 심유송 입니다<br>
+        웹 개발과 보안을 공부하고 있습니다 감사합니다.
+      </p>
+
+      <div class="divider"></div>
+
+      <div class="contact-group">
+        <a href="mailto:tladbthd000@naver.com" class="btn btn-primary">
+          이메일 보내기 (tladbthd000@naver.com)
+        </a>
+        <button type="button" class="btn btn-outline" onclick="copyEmail()">
+          이메일 주소 복사하기
+        </button>
+      </div>
+
+      <div class="sns-wrap">
+        <button type="button" id="snsBtn" class="sns-toggle" onclick="toggleSns()">
+          SNS
+        </button>
+
+        <div id="snsLinks" class="sns-links">
+          <a href="https://m.blog.naver.com/tladbthd000" target="_blank" rel="noopener noreferrer" class="sns-item">
+            blog
+          </a>
+          <a href="https://www.instagram.com/shimdbthd?hvrq=dmM1Znczcmo4bXhn&utm_source=qr" target="_blank" rel="noopener noreferrer" class="sns-item">
+            instagram
+          </a>
+        </div>
+      </div>
+
+      <p id="toast" class="toast">이메일 주소가 클립보드에 복사되었습니다.</p>
+    </div>
+    <!-- ▲ 프로필 영역 끝 ▲ -->
+
+    <!-- ▼ 자격증 영역 시작 ▼ -->
+    <div id="tab-cert" class="tab-content">
+      <h2 class="cert-title">자격증</h2>
+      <p class="cert-sub">취득한 자격증 목록입니다.</p>
+
+      <ul class="cert-list">
+        <li class="cert-item">
+          <span class="cert-date">2026.8</span>
+          <strong class="cert-name">professional safety apnea international</strong>
+          <span class="cert-org">PSAI</span>
+        </li>
+
+        <li class="cert-item">
+          <span class="cert-date">2026.12</span>
+          <strong class="cert-name">운전면허 자격증 1종 보통</strong>
+          <span class="cert-org">한국 도로 교통 공단</span>
+        </li>
+      </ul>
+    </div>
+    <!-- ▲ 자격증 영역 끝 ▲ -->
+
+    <div id="clock" class="clock">0000.00.00 00:00:00</div>
+  </main>
+
+  <!-- ▼ 히든 샷건 미니게임 모달 ▼ -->
+  <div id="shotgun-overlay">
+    <div id="shotgun-box">
+      <div class="sg-header">
+        <span class="sg-title">error를 피해라!!</span>
+        <button type="button" class="sg-close" id="sg-close-btn">ESC</button>
+      </div>
+
+      <div class="sg-stats">
+        <span>TIME: <span id="sg-time">00:00.0</span></span>
+        <span>SMASH: <span id="sg-count">0</span></span>
+        <span>BEST: <span id="sg-best">00:00.0</span></span>
+      </div>
+
+      <div class="sg-gauge-wrap">
+        <div id="sg-gauge-bar"></div>
+      </div>
+
+      <div id="sg-desk">
+        <div id="sg-stage">
+          <div class="sg-guide">
+            <strong>[스페이스바]</strong> 또는 <strong>[화면 클릭]</strong> 연타!<br>
+            키보드는 부수고, <strong>ERROR</strong> 창은 피하세요.<br>
+            빈 책상만 쳐도 게이지가 조금씩 유지됩니다.
+          </div>
+          <div style="text-align: center;">
+            <button type="button" class="sg-btn" id="sg-start-btn">게임 시작</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-footer">
+        <span>KEY: SPACE / CLICK</span>
+        <span id="sg-status">READY</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSns() {
+      const links = document.getElementById("snsLinks");
+      const btn = document.getElementById("snsBtn");
+      const isOpen = links.classList.toggle("show");
+      btn.textContent = isOpen ? "SNS ▲" : "SNS ▼";
+    }
+
+    function openTab(tabName, btn) {
+      document.querySelectorAll(".tab-content").forEach((el) => {
+        el.classList.remove("active");
+      });
+      document.querySelectorAll(".tab-btn").forEach((el) => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById("tab-" + tabName).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+
+      document.getElementById("clock").textContent =
+        `${year}.${month}.${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function copyEmail() {
+      const email = "tladbthd000@naver.com";
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(showToast);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = email;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+        showToast();
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    // 샷건 미니게임 스크립트
+    (function () {
+      const clockEl = document.getElementById('clock');
+      const overlay = document.getElementById('shotgun-overlay');
+      const box = document.getElementById('shotgun-box');
+      const desk = document.getElementById('sg-desk');
+      const stage = document.getElementById('sg-stage');
+      const gaugeBar = document.getElementById('sg-gauge-bar');
+      const timeEl = document.getElementById('sg-time');
+      const countEl = document.getElementById('sg-count');
+      const bestEl = document.getElementById('sg-best');
+      const statusEl = document.getElementById('sg-status');
+      const closeBtn = document.getElementById('sg-close-btn');
+
+      const KEYBOARD_SVG = `
+        <svg width="160" height="72" viewBox="0 0 160 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="156" height="68" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+          <rect x="12" y="12" width="16" height="12" fill="#000000"/>
+          <rect x="34" y="12" width="16" height="12" fill="#000000"/>
+          <rect x="56" y="12" width="16" height="12" fill="#000000"/>
+          <rect x="78" y="12" width="16" height="12" fill="#000000"/>
+          <rect x="100" y="12" width="16" height="12" fill="#000000"/>
+          <rect x="122" y="12" width="26" height="12" fill="#000000"/>
+          <rect x="12" y="30" width="22" height="12" fill="#000000"/>
+          <rect x="40" y="30" width="16" height="12" fill="#000000"/>
+          <rect x="62" y="30" width="16" height="12" fill="#000000"/>
+          <rect x="84" y="30" width="16" height="12" fill="#000000"/>
+          <rect x="106" y="30" width="16" height="12" fill="#000000"/>
+          <rect x="128" y="30" width="20" height="12" fill="#000000"/>
+          <rect x="12" y="48" width="24" height="12" fill="#000000"/>
+          <rect x="42" y="48" width="68" height="12" fill="#000000"/>
+          <rect x="116" y="48" width="32" height="12" fill="#000000"/>
+        </svg>
+      `;
+
+      const ERROR_SVG = `
+        <svg width="150" height="82" viewBox="0 0 150 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="146" height="78" fill="#000000" stroke="#000000" stroke-width="4"/>
+          <rect x="2" y="2" width="146" height="20" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+          <line x1="132" y1="7" x2="140" y2="17" stroke="#000000" stroke-width="2.5"/>
+          <line x1="140" y1="7" x2="132" y2="17" stroke="#000000" stroke-width="2.5"/>
+          <text x="75" y="57" fill="#FFFFFF" font-family="monospace" font-size="22" font-weight="bold" text-anchor="middle">ERROR!</text>
+        </svg>
+      `;
+
+      const STORAGE_KEY = 'bbotto_keyboard_best';
+      let bestTime = parseFloat(localStorage.getItem(STORAGE_KEY) || '0');
+      let isPlaying = false;
+      let gameOverLock = false;
+      let gauge = 50;
+      let survivalTime = 0;
+      let smashCount = 0;
+      let currentTarget = 'none';
+      let targetTimer = 0;
+      let loopId = null;
+      let lastTick = 0;
+
+      function formatTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const secs = (sec % 60).toFixed(1).padStart(4, '0');
+        return `${String(mins).padStart(2, '0')}:${secs}`;
+      }
+
+      bestEl.textContent = formatTime(bestTime);
+
+      // 트리거 1: 시계 3번 연속 클릭
+      let clockClicks = 0;
+      let clockResetTimer = null;
+      if (clockEl) {
+        clockEl.style.cursor = 'pointer';
+        clockEl.addEventListener('click', () => {
+          clockClicks++;
+          clearTimeout(clockResetTimer);
+          if (clockClicks >= 3) {
+            clockClicks = 0;
+            openGame();
+          } else {
+            clockResetTimer = setTimeout(() => { clockClicks = 0; }, 1200);
+          }
+        });
+      }
+
+      // 트리거 2: 키보드로 'bbotto' 입력
+      let keyBuffer = '';
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        if (!overlay.classList.contains('active')) {
+          if (e.key.length === 1) {
+            keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-6);
+            if (keyBuffer === 'bbotto') {
+              keyBuffer = '';
+              openGame();
+            }
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          closeGame();
+          return;
+        }
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (isPlaying) {
+            handleHit();
+          } else if (!gameOverLock) {
+            startGame();
+          }
+        }
+      });
+
+      function openGame() {
+        gameOverLock = false;
+        overlay.classList.add('active');
+        statusEl.textContent = 'READY';
+      }
+
+      function closeGame() {
+        isPlaying = false;
+        cancelAnimationFrame(loopId);
+        overlay.classList.remove('active');
+      }
+
+      closeBtn.addEventListener('click', closeGame);
+
+      desk.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        if (isPlaying) handleHit();
+      });
+
+      document.getElementById('sg-start-btn').addEventListener('click', startGame);
+
+      function startGame() {
+        isPlaying = true;
+        gameOverLock = false;
+        gauge = 60;
+        survivalTime = 0;
+        smashCount = 0;
+        currentTarget = 'none';
+        targetTimer = 0.4;
+        statusEl.textContent = 'SMASHING...';
+        renderDesk();
+        lastTick = performance.now();
+        loopId = requestAnimationFrame(gameLoop);
+      }
+
+      function gameLoop(now) {
+        if (!isPlaying) return;
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+
+        survivalTime += dt;
+        const drainRate = 13 + survivalTime * 0.45;
+        gauge -= drainRate * dt;
+
+        if (gauge <= 0) {
+          gauge = 0;
+          endGame('게이지 고갈! 시간을 초과하였습니다.');
+          return;
+        }
+
+        targetTimer -= dt;
+        if (targetTimer <= 0) {
+          if (currentTarget === 'none') {
+            if (Math.random() < 0.7) {
+              currentTarget = 'keyboard';
+              targetTimer = Math.max(0.65, 1.2 - survivalTime * 0.01);
+            } else {
+              currentTarget = 'error';
+              targetTimer = 0.9;
+            }
+          } else {
+            currentTarget = 'none';
+            targetTimer = 0.35 + Math.random() * 0.45;
+          }
+          renderDesk();
+        }
+
+        updateUI();
+        loopId = requestAnimationFrame(gameLoop);
+      }
+
+      function renderDesk() {
+        if (currentTarget === 'keyboard') {
+          stage.innerHTML = KEYBOARD_SVG;
+        } else if (currentTarget === 'error') {
+          stage.innerHTML = ERROR_SVG;
+        } else {
+          stage.innerHTML = '<div style="width:180px; border-bottom:3px solid #000; margin-top:40px;"></div>';
+        }
+      }
+
+      function handleHit() {
+        triggerShake();
+
+        if (currentTarget === 'keyboard') {
+          gauge = Math.min(100, gauge + 22);
+          smashCount++;
+          spawnDebris();
+          spawnHitText('박살!!');
+          currentTarget = 'none';
+          targetTimer = 0.3 + Math.random() * 0.35;
+          renderDesk();
+        } else if (currentTarget === 'error') {
+          endGame('ERROR를 내리쳐 시스템이 뻗었습니다!');
+          return;
+        } else {
+          gauge = Math.min(100, gauge + 4.5);
+          spawnHitText('쾅!');
+        }
+
+        updateUI();
+      }
+
+      function triggerShake() {
+        box.classList.remove('shake-hit');
+        void box.offsetWidth;
+        box.classList.add('shake-hit');
+      }
+
+      function spawnHitText(label) {
+        const el = document.createElement('div');
+        el.className = 'sg-hit-text';
+        el.textContent = label;
+        el.style.left = (35 + Math.random() * 30) + '%';
+        el.style.top = (25 + Math.random() * 25) + '%';
+        desk.appendChild(el);
+        setTimeout(() => el.remove(), 350);
+      }
+
+      function spawnDebris() {
+        for (let i = 0; i < 14; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'sg-debris';
+          piece.style.background = i % 2 === 0 ? '#000000' : '#ffffff';
+          piece.style.left = '50%';
+          piece.style.top = '50%';
+          desk.appendChild(piece);
+
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 60 + Math.random() * 140;
+          const vx = Math.cos(angle) * speed;
+          const vy = Math.sin(angle) * speed - 40;
+          let x = 0, y = 0;
+          let start = performance.now();
+
+          function animatePiece(t) {
+            const elapsed = (t - start) / 1000;
+            if (elapsed > 0.45) {
+              piece.remove();
+              return;
+            }
+            x = vx * elapsed;
+            y = vy * elapsed + 260 * elapsed * elapsed;
+            piece.style.transform = `translate(${x}px, ${y}px) rotate(${elapsed * 540}deg)`;
+            requestAnimationFrame(animatePiece);
+          }
+          requestAnimationFrame(animatePiece);
+        }
+      }
+
+      function updateUI() {
+        gaugeBar.style.width = gauge + '%';
+        timeEl.textContent = formatTime(survivalTime);
+        countEl.textContent = smashCount;
+      }
+
+      function endGame(reason) {
+        isPlaying = false;
+        gameOverLock = true;
+        cancelAnimationFrame(loopId);
+        updateUI();
+
+        let isNewRecord = false;
+        if (survivalTime > bestTime) {
+          bestTime = survivalTime;
+          localStorage.setItem(STORAGE_KEY, bestTime.toFixed(2));
+          bestEl.textContent = formatTime(bestTime);
+          isNewRecord = true;
+        }
+
+        statusEl.textContent = 'GAME OVER';
+        stage.innerHTML = `
+          <div class="sg-guide">
+            <strong>${reason}</strong><br>
+            기록: <strong>${formatTime(survivalTime)}</strong> (파괴 ${smashCount}대)
+            ${isNewRecord ? '<br><strong>[NEW BEST RECORD!]</strong>' : ''}
+          </div>
+          <div style="text-align: center;">
+            <button type="button" class="sg-btn" id="sg-retry-btn">다시 하기</button>
+          </div>
+        `;
+
+        document.getElementById('sg-retry-btn').addEventListener('click', startGame);
+        setTimeout(() => { gameOverLock = false; }, 450);
+      }
+    })();
+  </script>
+</body>
+</html>
